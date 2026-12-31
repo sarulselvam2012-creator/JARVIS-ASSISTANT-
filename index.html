@@ -1,287 +1,187 @@
 
-
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <meta name="theme-color" content="#020908">
-
-<title>JARVIS AI Assistant</title>
+<title>JARVIS 2.0 - AI Assistant</title>
 
 <style>
-
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
-
   margin: 0;
-
   min-height: 100vh;
-
-  background: radial-gradient(circle, #103b2c, #020807 70%);
-
+  background: radial-gradient(circle, #103b2c, #020807 75%);
   color: #00ffae;
-
   font-family: Arial, sans-serif;
-
   display: flex;
-
   justify-content: center;
-
   padding: 25px 15px;
-
 }
 
 .app {
-
   width: 100%;
-
   max-width: 650px;
-
   text-align: center;
-
 }
 
 h1 {
-
   font-size: 38px;
-
   letter-spacing: 9px;
-
   text-shadow: 0 0 20px #00ffae;
-
 }
 
 .subtitle {
-
   font-size: 11px;
-
-  letter-spacing: 4px;
-
+  letter-spacing: 3px;
   color: #8ad8bb;
-
 }
 
 .scanner {
-
   width: 205px;
-
   height: 205px;
-
   margin: 40px auto 25px;
-
   border: 2px solid #00ffae;
-
   border-radius: 50%;
-
   display: grid;
-
   place-items: center;
-
   position: relative;
-
   box-shadow: 0 0 30px #00ffae,
-
               inset 0 0 25px #00ffae;
-
 }
 
 .scanner::before {
-
   content: "";
-
   position: absolute;
-
   inset: 15px;
-
   border: 2px dashed #00ffae;
-
   border-radius: 50%;
-
-  animation: spin 8s linear infinite;
-
+  animation: spin 6s linear infinite;
 }
 
 .scanner::after {
-
   content: "";
-
   position: absolute;
-
   inset: 35px;
-
   border: 2px solid #00ffae;
-
   border-radius: 50%;
-
   animation: pulse 2s infinite;
-
 }
 
 .core {
-
-  font-size: 42px;
-
+  font-size: 45px;
   text-shadow: 0 0 20px #00ffae;
-
 }
 
 @keyframes spin {
-
   to { transform: rotate(360deg); }
-
 }
 
 @keyframes pulse {
-
-  50% { transform: scale(1.2); opacity: .3; }
-
+  50% {
+    transform: scale(1.2);
+    opacity: .3;
+  }
 }
 
 .status {
-
   letter-spacing: 3px;
-
   font-size: 13px;
-
   margin: 20px;
-
 }
 
 .clock {
-
   font-size: 26px;
-
   margin: 20px;
-
+  text-shadow: 0 0 12px #00ffae;
 }
 
 .chat {
-
-  height: 220px;
-
+  height: 250px;
   overflow-y: auto;
-
   text-align: left;
-
   padding: 15px;
-
   background: #03140f;
-
   border: 1px solid #087d5c;
-
   border-radius: 12px;
-
   margin: 20px 0;
-
 }
 
 .message {
-
   margin: 12px 0;
-
   line-height: 1.5;
-
   overflow-wrap: anywhere;
-
 }
 
 .user { color: white; }
-
 .jarvis { color: #00ffae; }
 
 .controls {
-
   display: flex;
-
   gap: 8px;
-
 }
 
 input {
-
   min-width: 0;
-
   flex: 1;
-
   padding: 14px;
-
   background: #03140f;
-
   color: white;
-
   border: 1px solid #00ffae;
-
   border-radius: 8px;
-
   font-size: 16px;
-
 }
 
 button {
-
   padding: 13px 16px;
-
   background: #06412f;
-
   color: #00ffae;
-
   border: 1px solid #00ffae;
-
   border-radius: 8px;
-
   font-size: 14px;
-
   cursor: pointer;
-
-}
-
-.mic {
-
-  width: 100%;
-
-  margin-top: 12px;
-
-  padding: 16px;
-
-  font-size: 16px;
-
 }
 
 button:active {
-
   background: #00ffae;
-
   color: black;
+}
 
+.mic {
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px;
+  font-size: 16px;
+}
+
+.extra {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.extra button {
+  flex: 1;
 }
 
 .footer {
-
   margin-top: 25px;
-
   color: #6c9b87;
-
   font-size: 11px;
-
 }
 
 @media(max-width: 400px) {
-
   h1 { font-size: 29px; }
-
-  .scanner { width: 180px; height: 180px; }
-
+  .scanner {
+    width: 180px;
+    height: 180px;
+  }
 }
-
 </style>
-
 </head>
 
 <body>
@@ -290,71 +190,72 @@ button:active {
 
 <h1>J.A.R.V.I.S.</h1>
 
-<div class="subtitle">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
-
-<div class="scanner">
-
-  <div class="core">J</div>
-
+<div class="subtitle">
+JUST A RATHER VERY INTELLIGENT SYSTEM
 </div>
 
-<div class="status" id="status">SYSTEM ONLINE</div>
+<div class="scanner">
+  <div class="core">J</div>
+</div>
 
-<div class="clock" id="clock">00:00:00</div>
+<div class="status" id="status">
+SYSTEM ONLINE
+</div>
+
+<div class="clock" id="clock">
+00:00:00
+</div>
 
 <div class="chat" id="chat">
-
   <div class="message jarvis">
-
-    <strong>JARVIS:</strong> Good day, sir. All systems are ready.
-
+    <strong>JARVIS:</strong>
+    Good day, sir. All systems are ready.
   </div>
-
 </div>
 
 <div class="controls">
-
-  <input id="userInput" type="text"
-
+  <input id="userInput"
+  type="text"
   placeholder="Talk to JARVIS...">
 
   <button id="sendBtn">SEND</button>
-
 </div>
 
 <button class="mic" id="micBtn">
-
-  🎙 ACTIVATE VOICE
-
+🎙 ACTIVATE VOICE
 </button>
 
-<div class="footer">JARVIS SYSTEMS © 2026</div>
+<div class="extra">
+  <button id="stopBtn">STOP VOICE</button>
+  <button id="clearBtn">CLEAR CHAT</button>
+</div>
+
+<div class="footer">
+JARVIS 2.0 | SYSTEM ONLINE
+</div>
 
 </div>
 
 <script>
 
 const chat = document.getElementById("chat");
-
 const input = document.getElementById("userInput");
-
 const statusText = document.getElementById("status");
 
+let selectedVoice = null;
+let recognition = null;
+
+// CLOCK
+
 function updateClock() {
-
   document.getElementById("clock").textContent =
-
     new Date().toLocaleTimeString();
-
 }
 
 updateClock();
-
 setInterval(updateClock, 1000);
 
-// VOICE OUTPUT
-
-let selectedVoice = null;
+// VOICE SELECTION
 
 function loadVoices() {
 
@@ -363,75 +264,115 @@ function loadVoices() {
   const voices = speechSynthesis.getVoices();
 
   selectedVoice =
-
     voices.find(v =>
-
-      /male|david|daniel|james|guy|alex/i.test(v.name)
-
+      /david|daniel|james|guy|alex|mark/i.test(v.name)
       && v.lang.startsWith("en")
-
     ) ||
-
     voices.find(v => v.lang === "en-IN") ||
-
     voices.find(v => v.lang.startsWith("en")) ||
-
     null;
-
 }
 
 if ("speechSynthesis" in window) {
-
   loadVoices();
-
   speechSynthesis.onvoiceschanged = loadVoices;
-
 }
 
-function speak(text) {
+// SPEAKING
+
+function speak(message) {
 
   if (!("speechSynthesis" in window)) return;
 
   speechSynthesis.cancel();
 
-  const speech = new SpeechSynthesisUtterance(text);
+  const speech = new SpeechSynthesisUtterance(message);
 
   speech.lang = "en-IN";
-
   speech.rate = 0.92;
-
   speech.pitch = 0.85;
 
-  if (selectedVoice) speech.voice = selectedVoice;
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+  }
+
+  speech.onstart = () => {
+    statusText.textContent = "SPEAKING...";
+  };
+
+  speech.onend = () => {
+    statusText.textContent = "SYSTEM ONLINE";
+  };
+
+  speech.onerror = () => {
+    statusText.textContent = "SYSTEM ONLINE";
+  };
 
   speechSynthesis.speak(speech);
-
 }
 
 // CHAT
 
-function addMessage(sender, text) {
+function addMessage(sender, message) {
 
   const div = document.createElement("div");
 
   div.className = "message " +
-
     (sender === "YOU" ? "user" : "jarvis");
 
   const label = document.createElement("strong");
-
   label.textContent = sender + ": ";
 
   const content = document.createElement("span");
-
-  content.textContent = text;
+  content.textContent = message;
 
   div.append(label, content);
 
   chat.appendChild(div);
-
   chat.scrollTop = chat.scrollHeight;
+}
 
+// OPEN WEBSITES
+
+function openWebsite(url) {
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+// CALCULATOR
+
+function calculate(expression) {
+
+  const match = expression.match(
+    /^\s*(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)\s*$/
+  );
+
+  if (!match) return null;
+
+  const a = Number(match[1]);
+  const operator = match[2];
+  const b = Number(match[3]);
+
+  let result;
+
+  switch (operator) {
+    case "+":
+      result = a + b;
+      break;
+    case "-":
+      result = a - b;
+      break;
+    case "*":
+      result = a * b;
+      break;
+    case "/":
+      if (b === 0) return "Division by zero is not possible.";
+      result = a / b;
+      break;
+  }
+
+  return Number.isFinite(result)
+    ? "The answer is " + result
+    : "Invalid calculation.";
 }
 
 // COMMAND BRAIN
@@ -441,52 +382,92 @@ function getResponse(command) {
   const text = command.toLowerCase().trim();
 
   if (/^(hi|hello|hey)\b/.test(text))
-
-    return "Hello, sir. How may I assist you?";
+    return "Hello, sir. JARVIS is ready.";
 
   if (text.includes("your name"))
-
     return "I am JARVIS, your personal assistant.";
 
   if (text.includes("time"))
-
     return "The current time is " +
-
       new Date().toLocaleTimeString();
 
   if (text.includes("date") || text.includes("today"))
-
     return "Today's date is " +
-
       new Date().toLocaleDateString("en-IN", {
-
         dateStyle: "full"
+      });
 
+  if (text.includes("day"))
+    return "Today is " +
+      new Date().toLocaleDateString("en-IN", {
+        weekday: "long"
       });
 
   if (text.includes("how are you"))
-
     return "All systems are functioning normally, sir.";
 
   if (text.includes("who created you"))
+    return "I was built by Arul using HTML, CSS and JavaScript.";
 
-    return "I was created using JavaScript.";
+  if (text.includes("joke"))
+    return "Why did the computer go to the doctor? It had a virus!";
 
   if (text.includes("thank"))
-
     return "Always happy to assist, sir.";
 
-  if (text.includes("help"))
+  if (text.includes("weather"))
+    return "I cannot check live weather yet. Please search for your local weather online.";
 
-    return "Try asking my name, the time, today's date, or say hello.";
+  if (text.includes("open youtube")) {
+    openWebsite("https://www.youtube.com/");
+    return "Opening YouTube, sir.";
+  }
+
+  if (text.includes("open google")) {
+    openWebsite("https://www.google.com/");
+    return "Opening Google, sir.";
+  }
+
+  if (text.includes("open wikipedia")) {
+    openWebsite("https://www.wikipedia.org/");
+    return "Opening Wikipedia, sir.";
+  }
+
+  if (text.includes("open github")) {
+    openWebsite("https://github.com/");
+    return "Opening GitHub, sir.";
+  }
+
+  if (text.startsWith("search for ")) {
+    const query = command.slice(11).trim();
+
+    if (query) {
+      openWebsite(
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(query)
+      );
+
+      return "Searching the internet for " + query;
+    }
+  }
+
+  if (text.startsWith("calculate ")) {
+    const expression = command.slice(10).trim();
+    return calculate(expression) ||
+      "Please give me a simple calculation, such as calculate 25 + 10.";
+  }
+
+  if (text.includes("help")) {
+    return "You can ask me for the time, date, day, a joke, a calculation, or ask me to open Google, YouTube, Wikipedia and GitHub. You can also say search for followed by a topic.";
+  }
 
   if (text.includes("goodbye") || text === "bye")
-
     return "Goodbye, sir. JARVIS standing by.";
 
-  return "I don't know that command yet, sir. Type help to see my commands.";
-
+  return "I don't know that command yet, sir. Type help to see my available commands.";
 }
+
+// PROCESS COMMAND
 
 function processCommand(command) {
 
@@ -503,29 +484,26 @@ function processCommand(command) {
   setTimeout(() => {
 
     addMessage("JARVIS", answer);
-
     speak(answer);
 
-    statusText.textContent = "SYSTEM ONLINE";
+    if (!("speechSynthesis" in window)) {
+      statusText.textContent = "SYSTEM ONLINE";
+    }
 
   }, 300);
-
 }
 
+// SEND BUTTON
+
 function sendMessage() {
-
   processCommand(input.value);
-
 }
 
 document.getElementById("sendBtn")
-
   .addEventListener("click", sendMessage);
 
 input.addEventListener("keydown", event => {
-
   if (event.key === "Enter") sendMessage();
-
 });
 
 // VOICE INPUT
@@ -533,75 +511,92 @@ input.addEventListener("keydown", event => {
 function startListening() {
 
   const Recognition =
-
     window.SpeechRecognition ||
-
     window.webkitSpeechRecognition;
 
   if (!Recognition) {
 
     statusText.textContent =
-
-      "VOICE INPUT NOT SUPPORTED - PLEASE TYPE";
+      "VOICE NOT SUPPORTED - PLEASE TYPE";
 
     return;
-
   }
 
-  const recognition = new Recognition();
+  if (recognition) {
+    recognition.abort();
+  }
+
+  recognition = new Recognition();
 
   recognition.lang = "en-IN";
-
   recognition.continuous = false;
-
   recognition.interimResults = false;
 
   recognition.onstart = () => {
-
     statusText.textContent = "LISTENING...";
-
   };
 
   recognition.onresult = event => {
 
-    processCommand(event.results[0][0].transcript);
+    const transcript =
+      event.results[0][0].transcript;
 
+    processCommand(transcript);
   };
 
   recognition.onerror = event => {
-
-    statusText.textContent = "VOICE ERROR: " + event.error;
-
+    statusText.textContent =
+      "VOICE ERROR: " + event.error;
   };
 
   recognition.onend = () => {
-
     if (statusText.textContent === "LISTENING...") {
-
       statusText.textContent = "SYSTEM ONLINE";
-
     }
-
   };
 
   try {
-
     recognition.start();
-
   } catch (error) {
-
     statusText.textContent = "PLEASE TRY AGAIN";
-
   }
-
 }
 
 document.getElementById("micBtn")
-
   .addEventListener("click", startListening);
+
+// STOP VOICE
+
+document.getElementById("stopBtn")
+  .addEventListener("click", () => {
+
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+    }
+
+    if (recognition) {
+      recognition.abort();
+    }
+
+    statusText.textContent = "SYSTEM ONLINE";
+  });
+
+// CLEAR CHAT
+
+document.getElementById("clearBtn")
+  .addEventListener("click", () => {
+
+    chat.replaceChildren();
+
+    addMessage(
+      "JARVIS",
+      "Chat cleared, sir. Ready for your next command."
+    );
+
+    speak("Chat cleared, sir.");
+  });
 
 </script>
 
 </body>
-
 </html>
