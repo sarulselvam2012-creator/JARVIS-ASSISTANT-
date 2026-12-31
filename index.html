@@ -7,9 +7,7 @@
 <title>JARVIS AI Assistant</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -108,8 +106,8 @@ header {
   padding: 10px;
 }
 
-button {
-  background: transparent;
+button, select {
+  background: #03182c;
   border: 1px solid #00d9ff;
   color: #00e5ff;
   padding: 13px 18px;
@@ -117,6 +115,11 @@ button {
   font-weight: bold;
   cursor: pointer;
   box-shadow: 0 0 10px #007bff;
+}
+
+select {
+  width: 85%;
+  max-width: 400px;
 }
 
 button:active {
@@ -150,15 +153,13 @@ input {
 
 <div class="status" id="status">SYSTEM STANDBY</div>
 
-<div class="arc">
-  <span>J</span>
-</div>
+<div class="arc"><span>J</span></div>
 
 <div class="clock" id="clock">00:00:00</div>
 <div class="date" id="date"></div>
 
 <div class="message" id="message">
-  Welcome back, Sir. Awaiting your command.
+Welcome back, Sir. Awaiting your command.
 </div>
 
 <div class="controls">
@@ -168,17 +169,30 @@ input {
 </div>
 
 <div class="controls">
+  <select id="voiceSelect">
+    <option value="">Loading English voices...</option>
+  </select>
+</div>
+
+<div class="controls">
+  <button onclick="testVoice()">TEST MALE VOICE</button>
+</div>
+
+<div class="controls">
   <input id="command" placeholder="Type your command, Sir...">
   <button onclick="sendCommand()">SEND</button>
 </div>
 
 <div class="footer">
-  PERSONAL AI INTERFACE · SYSTEM ONLINE
+PERSONAL AI INTERFACE · SYSTEM ONLINE
 </div>
 
 <script>
 const message = document.getElementById("message");
 const statusText = document.getElementById("status");
+const voiceSelect = document.getElementById("voiceSelect");
+
+let availableVoices = [];
 
 function updateClock() {
   const now = new Date();
@@ -193,6 +207,55 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
+// Load available voices
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+
+  availableVoices = speechSynthesis.getVoices();
+
+  const englishVoices = availableVoices
+    .map((voice, index) => ({voice, index}))
+    .filter(item =>
+      item.voice.lang.toLowerCase().startsWith("en")
+    );
+
+  voiceSelect.innerHTML = "";
+
+  if (englishVoices.length === 0) {
+    voiceSelect.innerHTML =
+      '<option value="">No English voices found</option>';
+    return;
+  }
+
+  englishVoices.forEach(item => {
+    const option = document.createElement("option");
+
+    option.value = item.index;
+    option.textContent =
+      item.voice.name + " (" + item.voice.lang + ")";
+
+    voiceSelect.appendChild(option);
+  });
+
+  // Prefer commonly male-associated voice names when available.
+  const preferred = englishVoices.find(item =>
+    /david|daniel|alex|mark|guy|james|matthew|google uk english male/i
+      .test(item.voice.name)
+  );
+
+  if (preferred) {
+    voiceSelect.value = preferred.index;
+  } else {
+    voiceSelect.selectedIndex = 0;
+  }
+}
+
+loadVoices();
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
 function speak(text) {
   if (!("speechSynthesis" in window)) {
     message.textContent = text;
@@ -202,22 +265,28 @@ function speak(text) {
   speechSynthesis.cancel();
 
   const speech = new SpeechSynthesisUtterance(text);
+
   speech.lang = "en-US";
   speech.rate = 0.88;
-  speech.pitch = 0.85;
+  speech.pitch = 0.78;
   speech.volume = 1;
 
-  const voices = speechSynthesis.getVoices();
+  const selectedIndex = Number(voiceSelect.value);
+  const selectedVoice = availableVoices[selectedIndex];
 
-  const maleVoice = voices.find(v =>
-    /male|david|mark|daniel|alex|guy/i.test(v.name)
-  );
-
-  if (maleVoice) {
-    speech.voice = maleVoice;
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+    speech.lang = selectedVoice.lang;
   }
 
   speechSynthesis.speak(speech);
+}
+
+function testVoice() {
+  speak(
+    "Good evening, Sir. I am JARVIS. " +
+    "All systems are operational. How may I assist you?"
+  );
 }
 
 function startJarvis() {
@@ -236,7 +305,10 @@ function startJarvis() {
   statusText.textContent = "JARVIS ONLINE";
   message.textContent = greeting + " All systems are ready.";
 
-  speak(greeting + " All systems are ready. How may I assist you?");
+  speak(
+    greeting +
+    " All systems are ready. How may I assist you?"
+  );
 }
 
 function respond(text) {
@@ -290,13 +362,13 @@ function handleCommand(input) {
     respond("All systems are functioning normally, Sir.");
   }
 
+  else if (text.includes("thank you")) {
+    respond("You are welcome, Sir.");
+  }
+
   else if (text.includes("stop")) {
     stopVoice();
     message.textContent = "Voice output stopped.";
-  }
-
-  else if (text.includes("thank you")) {
-    respond("You are welcome, Sir.");
   }
 
   else {
@@ -312,11 +384,11 @@ function sendCommand() {
 }
 
 document.getElementById("command")
-  .addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-      sendCommand();
-    }
-  });
+.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendCommand();
+  }
+});
 
 function stopVoice() {
   if ("speechSynthesis" in window) {
@@ -335,6 +407,7 @@ function listen() {
   }
 
   const recognition = new Recognition();
+
   recognition.lang = "en-US";
   recognition.continuous = false;
   recognition.interimResults = false;
@@ -343,13 +416,15 @@ function listen() {
 
   recognition.onresult = function(event) {
     const heard = event.results[0][0].transcript;
+
     document.getElementById("command").value = heard;
     handleCommand(heard);
   };
 
   recognition.onerror = function() {
     statusText.textContent = "VOICE ERROR";
-    message.textContent = "Please try speaking again, Sir.";
+    message.textContent =
+      "Please try speaking again, Sir.";
   };
 
   recognition.onend = function() {
@@ -357,12 +432,6 @@ function listen() {
   };
 
   recognition.start();
-}
-
-if ("speechSynthesis" in window) {
-  speechSynthesis.onvoiceschanged = function() {
-    speechSynthesis.getVoices();
-  };
 }
 </script>
 
