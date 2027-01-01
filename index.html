@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI Assistant</title>
+<title>JARVIS AI Assistant 2.0</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -117,14 +117,18 @@ button, select {
   box-shadow: 0 0 10px #007bff;
 }
 
-select {
-  width: 85%;
-  max-width: 400px;
-}
-
 button:active {
   background: #007bff;
   color: white;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+select {
+  width: 85%;
+  max-width: 400px;
 }
 
 input {
@@ -143,6 +147,12 @@ input {
   color: #4cbbd9;
   font-size: 11px;
   letter-spacing: 2px;
+}
+
+.small {
+  font-size: 11px;
+  color: #9aefff;
+  padding: 5px;
 }
 </style>
 </head>
@@ -165,17 +175,19 @@ Welcome back, Sir. Awaiting your command.
 <div class="controls">
   <button onclick="startJarvis()">START JARVIS</button>
   <button onclick="listen()">🎙 SPEAK</button>
+  <button onclick="stopListening()">STOP LISTENING</button>
   <button onclick="stopVoice()">STOP VOICE</button>
 </div>
 
 <div class="controls">
   <select id="voiceSelect">
-    <option value="">Loading English voices...</option>
+    <option value="">Loading voices...</option>
   </select>
 </div>
 
 <div class="controls">
-  <button onclick="testVoice()">TEST MALE VOICE</button>
+  <button onclick="testVoice()">TEST JARVIS VOICE</button>
+  <button onclick="repeatLast()">REPEAT RESPONSE</button>
 </div>
 
 <div class="controls">
@@ -183,16 +195,28 @@ Welcome back, Sir. Awaiting your command.
   <button onclick="sendCommand()">SEND</button>
 </div>
 
+<div class="small" id="voiceInfo">
+VOICE SYSTEM INITIALISING...
+</div>
+
 <div class="footer">
-PERSONAL AI INTERFACE · SYSTEM ONLINE
+JARVIS 2.0 · PERSONAL AI INTERFACE
 </div>
 
 <script>
+
 const message = document.getElementById("message");
 const statusText = document.getElementById("status");
 const voiceSelect = document.getElementById("voiceSelect");
+const commandInput = document.getElementById("command");
+const voiceInfo = document.getElementById("voiceInfo");
 
 let availableVoices = [];
+let recognition = null;
+let isListening = false;
+let lastResponse = "";
+
+// CLOCK
 
 function updateClock() {
   const now = new Date();
@@ -207,9 +231,15 @@ function updateClock() {
 setInterval(updateClock, 1000);
 updateClock();
 
-// Load available voices
+
+// VOICE LOADING
+
 function loadVoices() {
-  if (!("speechSynthesis" in window)) return;
+
+  if (!("speechSynthesis" in window)) {
+    voiceInfo.textContent = "Speech output unavailable.";
+    return;
+  }
 
   availableVoices = speechSynthesis.getVoices();
 
@@ -223,31 +253,38 @@ function loadVoices() {
 
   if (englishVoices.length === 0) {
     voiceSelect.innerHTML =
-      '<option value="">No English voices found</option>';
+      '<option value="">No English voices available</option>';
+
+    voiceInfo.textContent =
+      "Please check your device speech settings.";
+
     return;
   }
 
   englishVoices.forEach(item => {
+
     const option = document.createElement("option");
 
     option.value = item.index;
+
     option.textContent =
       item.voice.name + " (" + item.voice.lang + ")";
 
     voiceSelect.appendChild(option);
+
   });
 
-  // Prefer commonly male-associated voice names when available.
+  // Prefer a deeper-sounding voice when available.
   const preferred = englishVoices.find(item =>
-    /david|daniel|alex|mark|guy|james|matthew|google uk english male/i
+    /david|daniel|alex|mark|guy|james|matthew/i
       .test(item.voice.name)
   );
 
-  if (preferred) {
-    voiceSelect.value = preferred.index;
-  } else {
-    voiceSelect.selectedIndex = 0;
-  }
+  voiceSelect.value =
+    preferred ? preferred.index : englishVoices[0].index;
+
+  voiceInfo.textContent =
+    englishVoices.length + " English voices available.";
 }
 
 loadVoices();
@@ -256,9 +293,16 @@ if ("speechSynthesis" in window) {
   speechSynthesis.onvoiceschanged = loadVoices;
 }
 
+
+// SPEAKING SYSTEM
+
 function speak(text) {
+
+  lastResponse = text;
+
   if (!("speechSynthesis" in window)) {
     message.textContent = text;
+    voiceInfo.textContent = "Speech output not supported.";
     return;
   }
 
@@ -266,7 +310,6 @@ function speak(text) {
 
   const speech = new SpeechSynthesisUtterance(text);
 
-  speech.lang = "en-US";
   speech.rate = 0.88;
   speech.pitch = 0.78;
   speech.volume = 1;
@@ -277,10 +320,28 @@ function speak(text) {
   if (selectedVoice) {
     speech.voice = selectedVoice;
     speech.lang = selectedVoice.lang;
+  } else {
+    speech.lang = "en-US";
   }
+
+  speech.onstart = function() {
+    statusText.textContent = "JARVIS SPEAKING";
+  };
+
+  speech.onend = function() {
+    if (!isListening) {
+      statusText.textContent = "JARVIS ONLINE";
+    }
+  };
+
+  speech.onerror = function() {
+    voiceInfo.textContent = "Voice playback error. Try another voice.";
+    statusText.textContent = "JARVIS ONLINE";
+  };
 
   speechSynthesis.speak(speech);
 }
+
 
 function testVoice() {
   speak(
@@ -289,7 +350,18 @@ function testVoice() {
   );
 }
 
+
+function repeatLast() {
+  if (lastResponse) {
+    speak(lastResponse);
+  }
+}
+
+
+// START JARVIS
+
 function startJarvis() {
+
   const hour = new Date().getHours();
 
   let greeting;
@@ -303,40 +375,71 @@ function startJarvis() {
   }
 
   statusText.textContent = "JARVIS ONLINE";
-  message.textContent = greeting + " All systems are ready.";
 
-  speak(
+  respond(
     greeting +
     " All systems are ready. How may I assist you?"
   );
 }
+
+
+// RESPONSE
 
 function respond(text) {
   message.textContent = text;
   speak(text);
 }
 
+
+// COMMAND SYSTEM
+
 function handleCommand(input) {
+
   const text = input.toLowerCase().trim();
 
   if (!text) return;
 
-  if (text.includes("hello") || text.includes("hi jarvis")) {
+  if (
+    text.includes("hello") ||
+    text.includes("hi jarvis")
+  ) {
     respond("Hello, Sir. How can I help you?");
   }
 
   else if (text.includes("time")) {
-    respond("The current time is " +
-      new Date().toLocaleTimeString());
+
+    respond(
+      "The current time is " +
+      new Date().toLocaleTimeString()
+    );
+
   }
 
-  else if (text.includes("date") || text.includes("today")) {
-    respond("Today is " +
-      new Date().toDateString());
+  else if (
+    text.includes("date") ||
+    text.includes("today")
+  ) {
+
+    respond(
+      "Today is " + new Date().toDateString()
+    );
+
   }
 
   else if (text.includes("your name")) {
     respond("I am JARVIS, your personal assistant.");
+  }
+
+  else if (text.includes("who are you")) {
+    respond("I am JARVIS. Your personal digital assistant.");
+  }
+
+  else if (text.includes("how are you")) {
+    respond("All systems are functioning normally, Sir.");
+  }
+
+  else if (text.includes("thank you")) {
+    respond("You are welcome, Sir.");
   }
 
   else if (text.includes("open youtube")) {
@@ -354,21 +457,14 @@ function handleCommand(input) {
     window.open("https://github.com", "_blank");
   }
 
-  else if (text.includes("who are you")) {
-    respond("I am JARVIS. Your personal digital assistant.");
-  }
-
-  else if (text.includes("how are you")) {
-    respond("All systems are functioning normally, Sir.");
-  }
-
-  else if (text.includes("thank you")) {
-    respond("You are welcome, Sir.");
-  }
-
-  else if (text.includes("stop")) {
+  else if (text.includes("stop speaking")) {
     stopVoice();
     message.textContent = "Voice output stopped.";
+  }
+
+  else if (text.includes("stop listening")) {
+    stopListening();
+    respond("Voice recognition stopped, Sir.");
   }
 
   else {
@@ -376,63 +472,173 @@ function handleCommand(input) {
   }
 }
 
-function sendCommand() {
-  const input = document.getElementById("command");
 
-  handleCommand(input.value);
-  input.value = "";
+// SEND TYPED COMMAND
+
+function sendCommand() {
+
+  const input = commandInput.value;
+
+  commandInput.value = "";
+
+  handleCommand(input);
 }
 
-document.getElementById("command")
-.addEventListener("keydown", function(event) {
+commandInput.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
     sendCommand();
   }
 });
 
+
+// STOP SPEECH OUTPUT
+
 function stopVoice() {
+
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
   }
+
+  statusText.textContent =
+    isListening ? "LISTENING..." : "JARVIS ONLINE";
 }
 
+
+// STOP MICROPHONE
+
+function stopListening() {
+
+  if (recognition) {
+    recognition.onend = null;
+    recognition.abort();
+    recognition = null;
+  }
+
+  isListening = false;
+
+  statusText.textContent = "JARVIS ONLINE";
+}
+
+
+// MICROPHONE SYSTEM
+
 function listen() {
+
   const Recognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
   if (!Recognition) {
-    respond("Voice recognition is not supported in this browser.");
+
+    message.textContent =
+      "Voice recognition is unavailable in this browser. Please try a supported browser.";
+
+    statusText.textContent = "VOICE UNAVAILABLE";
+
     return;
   }
 
-  const recognition = new Recognition();
+  if (isListening) {
+    return;
+  }
+
+  stopVoice();
+
+  recognition = new Recognition();
 
   recognition.lang = "en-US";
   recognition.continuous = false;
-  recognition.interimResults = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  isListening = true;
 
   statusText.textContent = "LISTENING...";
+  message.textContent = "I am listening, Sir...";
 
-  recognition.onresult = function(event) {
-    const heard = event.results[0][0].transcript;
-
-    document.getElementById("command").value = heard;
-    handleCommand(heard);
+  recognition.onstart = function() {
+    statusText.textContent = "MICROPHONE ACTIVE";
   };
 
-  recognition.onerror = function() {
+  recognition.onresult = function(event) {
+
+    let heard = "";
+
+    for (
+      let i = event.resultIndex;
+      i < event.results.length;
+      i++
+    ) {
+      heard += event.results[i][0].transcript;
+    }
+
+    commandInput.value = heard;
+
+    const latestResult =
+      event.results[event.results.length - 1];
+
+    if (latestResult.isFinal) {
+      isListening = false;
+      handleCommand(heard);
+    }
+  };
+
+  recognition.onerror = function(event) {
+
+    isListening = false;
+
     statusText.textContent = "VOICE ERROR";
-    message.textContent =
-      "Please try speaking again, Sir.";
+
+    if (event.error === "not-allowed") {
+      message.textContent =
+        "Microphone permission denied. Allow microphone access in browser settings.";
+    }
+
+    else if (event.error === "no-speech") {
+      message.textContent =
+        "I did not hear anything, Sir. Please try again.";
+    }
+
+    else if (event.error === "network") {
+      message.textContent =
+        "Voice recognition network error. Check your internet connection.";
+    }
+
+    else {
+      message.textContent =
+        "Voice recognition error: " + event.error;
+    }
   };
 
   recognition.onend = function() {
-    statusText.textContent = "JARVIS ONLINE";
+
+    isListening = false;
+
+    if (
+      statusText.textContent === "MICROPHONE ACTIVE" ||
+      statusText.textContent === "LISTENING..."
+    ) {
+      statusText.textContent = "JARVIS ONLINE";
+    }
+
+    recognition = null;
   };
 
-  recognition.start();
+  try {
+    recognition.start();
+  }
+
+  catch (error) {
+
+    isListening = false;
+
+    statusText.textContent = "VOICE ERROR";
+
+    message.textContent =
+      "Could not start microphone. Please try again.";
+  }
 }
+
 </script>
 
 </body>
