@@ -4,13 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JARVIS AI Assistant</title>
+<title>JARVIS - Stark Industries</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 :root {
-  --main: #00cfff;
+  --main: #00d9ff;
   --glow: #008cff;
   --dark: #001522;
   --panel: rgba(0, 100, 160, 0.15);
@@ -19,12 +21,12 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle, #002c48, #000814 70%);
+  background: radial-gradient(circle, #002c48, #000814 75%);
   color: var(--main);
   font-family: Arial, sans-serif;
   text-align: center;
   overflow-x: hidden;
-  transition: background 0.6s, color 0.6s;
+  transition: all 0.5s;
 }
 
 body.battle {
@@ -32,42 +34,96 @@ body.battle {
   --glow: #ff0000;
   --dark: #260000;
   --panel: rgba(150, 0, 0, 0.2);
-  background: radial-gradient(circle, #490000, #100000 70%);
+  background: radial-gradient(circle, #490000, #100000 75%);
 }
 
 .container {
-  max-width: 600px;
+  max-width: 650px;
   margin: auto;
-  padding: 22px 16px;
+  padding: 20px 15px;
 }
 
-h1 {
+/* HEADER */
+
+.header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 15px 0 8px;
+}
+
+.brand {
+  font-family: "Trebuchet MS", "Arial Black", sans-serif;
+  font-weight: 900;
   font-size: 34px;
-  letter-spacing: 6px;
+  letter-spacing: 5px;
   color: var(--main);
-  text-shadow: 0 0 12px var(--glow), 0 0 25px var(--glow);
+  text-shadow: 0 0 12px var(--glow),
+               0 0 25px var(--glow);
+  transition: color 0.5s;
 }
 
-.status {
-  font-size: 12px;
+#modeStatus {
+  font-size: 11px;
   letter-spacing: 3px;
   margin-bottom: 25px;
 }
 
+/* MINI ARC REACTOR LOGO */
+
+.mini-reactor {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--main);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  box-shadow: 0 0 12px var(--glow),
+              inset 0 0 10px var(--glow);
+  animation: spin 8s linear infinite;
+}
+
+.mini-reactor::before {
+  content: "";
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 3px dashed var(--main);
+  border-radius: 50%;
+}
+
+.mini-reactor::after {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 12px var(--main),
+              0 0 20px var(--glow);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* MAIN ARC REACTOR */
+
 .reactor {
-  width: 170px;
-  height: 170px;
+  width: 175px;
+  height: 175px;
   margin: 25px auto;
   border-radius: 50%;
   border: 5px solid var(--main);
-  box-shadow: 0 0 15px var(--glow),
-              0 0 40px var(--glow),
-              inset 0 0 25px var(--glow);
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 0 15px var(--glow),
+              0 0 40px var(--glow),
+              inset 0 0 25px var(--glow);
   animation: pulse 2s infinite;
-  transition: all 0.6s;
 }
 
 .core {
@@ -75,25 +131,36 @@ h1 {
   height: 85px;
   border-radius: 50%;
   background: radial-gradient(circle, white, var(--main), var(--dark));
-  box-shadow: 0 0 25px var(--glow), 0 0 50px var(--glow);
+  box-shadow: 0 0 25px var(--glow),
+              0 0 50px var(--glow);
 }
 
 @keyframes pulse {
   50% { transform: scale(1.05); }
 }
 
+/* CLOCK */
+
 #clock {
-  font-size: 32px;
+  font-size: 36px;
+  font-weight: bold;
   color: white;
   text-shadow: 0 0 12px var(--glow);
+  letter-spacing: 2px;
 }
 
-#date { margin-top: 7px; }
+#date {
+  font-size: 14px;
+  margin-top: 8px;
+}
 
 #greeting {
   color: white;
   margin: 25px 0;
+  font-size: 17px;
 }
+
+/* PANELS */
 
 .panel {
   border: 1px solid var(--main);
@@ -102,7 +169,7 @@ h1 {
   background: var(--panel);
   box-shadow: 0 0 15px var(--glow);
   margin-top: 20px;
-  transition: all 0.6s;
+  transition: all 0.5s;
 }
 
 #messages {
@@ -114,6 +181,8 @@ h1 {
   font-size: 14px;
   line-height: 1.6;
 }
+
+/* BUTTONS */
 
 button {
   background: linear-gradient(135deg, var(--main), var(--dark));
@@ -127,6 +196,10 @@ button {
   box-shadow: 0 0 10px var(--glow);
 }
 
+button:active {
+  transform: scale(0.96);
+}
+
 input, select {
   width: 100%;
   padding: 13px;
@@ -135,6 +208,7 @@ input, select {
   color: white;
   border: 1px solid var(--main);
   border-radius: 8px;
+  outline: none;
 }
 
 .small {
@@ -148,47 +222,59 @@ input, select {
 
 <div class="container">
 
-<h1>J.A.R.V.I.S</h1>
-<div class="status" id="modeStatus">STARK INDUSTRIES • NORMAL MODE</div>
-
-<div class="reactor">
-  <div class="core"></div>
-</div>
-
-<div id="clock">00:00:00</div>
-<div id="date"></div>
-<div id="greeting">Welcome, Sir.</div>
-
-<div class="panel">
-  <div id="messages">
-    JARVIS: All systems online, Sir.
+  <div class="header">
+    <div class="mini-reactor"></div>
+    <div class="brand">J.A.R.V.I.S</div>
   </div>
-</div>
 
-<div class="panel">
+  <div id="modeStatus">
+    STARK INDUSTRIES • NORMAL MODE
+  </div>
 
-  <button onclick="startJarvis()">START JARVIS</button>
-  <button onclick="stopVoice()">STOP VOICE</button>
+  <div class="reactor">
+    <div class="core"></div>
+  </div>
 
-  <p>SELECT AI VOICE</p>
-  <select id="voiceSelect"></select>
-  <button onclick="testVoice()">TEST VOICE</button>
+  <div id="clock">00:00:00 AM</div>
+  <div id="date"></div>
+  <div id="greeting"></div>
 
-  <div>
-    <input id="command" type="text"
-    placeholder="Type your command, Sir...">
+  <div class="panel">
+    <div id="messages">
+      JARVIS: All systems online, Sir.
+    </div>
+  </div>
+
+  <div class="panel">
+
+    <button onclick="startJarvis()">START JARVIS</button>
+    <button onclick="stopVoice()">STOP VOICE</button>
+
+    <p>SELECT AI VOICE</p>
+    <select id="voiceSelect"></select>
+
+    <button onclick="testVoice()">TEST VOICE</button>
+
+    <input
+      id="command"
+      type="text"
+      placeholder="Type your command, Sir..."
+    >
 
     <button onclick="sendCommand()">SEND</button>
     <button onclick="listen()">SPEAK</button>
+
+    <p class="small">
+      SAY: SWITCH TO BATTLE MODE
+      <br>
+      SAY: SWITCH TO NORMAL MODE
+    </p>
+
   </div>
 
-  <p class="small">
-    VOICE COMMANDS: SWITCH TO BATTLE MODE / SWITCH TO NORMAL MODE
-  </p>
-
-</div>
-
-<div class="small">JARVIS AI • STARK INDUSTRIES</div>
+  <div class="small">
+    JARVIS AI • STARK INDUSTRIES
+  </div>
 
 </div>
 
@@ -197,37 +283,58 @@ input, select {
 const messages = document.getElementById("messages");
 const voiceSelect = document.getElementById("voiceSelect");
 
+let voices = [];
+
+/* 12 HOUR CLOCK */
+
 function updateClock() {
   const now = new Date();
+
   document.getElementById("clock").textContent =
-    now.toLocaleTimeString();
+    now.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    });
+
   document.getElementById("date").textContent =
     now.toDateString();
 }
 
-setInterval(updateClock, 1000);
 updateClock();
+setInterval(updateClock, 1000);
+
+/* GREETING */
+
+function getGreeting() {
+  const hour = new Date().getHours();
+
+  if (hour < 12) return "Good morning, Sir.";
+  if (hour < 17) return "Good afternoon, Sir.";
+
+  return "Good evening, Sir.";
+}
+
+document.getElementById("greeting").textContent =
+  getGreeting();
+
+/* CHAT */
 
 function addMessage(sender, message) {
   const p = document.createElement("p");
   const b = document.createElement("b");
+
   b.textContent = sender + ": ";
+
   p.appendChild(b);
   p.appendChild(document.createTextNode(message));
+
   messages.appendChild(p);
   messages.scrollTop = messages.scrollHeight;
 }
 
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning, Sir.";
-  if (hour < 17) return "Good afternoon, Sir.";
-  return "Good evening, Sir.";
-}
-
-document.getElementById("greeting").textContent = getGreeting();
-
-let voices = [];
+/* VOICE SELECTION */
 
 function loadVoices() {
   voices = speechSynthesis.getVoices();
@@ -236,8 +343,11 @@ function loadVoices() {
   voices.forEach((voice, index) => {
     if (voice.lang.toLowerCase().startsWith("en")) {
       const option = document.createElement("option");
+
       option.value = index;
-      option.textContent = voice.name + " (" + voice.lang + ")";
+      option.textContent =
+        voice.name + " (" + voice.lang + ")";
+
       voiceSelect.appendChild(option);
     }
   });
@@ -246,21 +356,29 @@ function loadVoices() {
     /david|daniel|alex|mark|guy|james|matthew/i.test(v.name)
   );
 
-  if (preferred !== -1) voiceSelect.value = preferred;
+  if (preferred !== -1 &&
+      voiceSelect.querySelector('option[value="' + preferred + '"]')) {
+    voiceSelect.value = preferred;
+  }
 }
 
 loadVoices();
 speechSynthesis.onvoiceschanged = loadVoices;
 
+/* SPEECH SPEED INCREASED */
+
 function speak(text) {
   speechSynthesis.cancel();
 
   const speech = new SpeechSynthesisUtterance(text);
+
   const selectedVoice = voices[voiceSelect.value];
 
-  if (selectedVoice) speech.voice = selectedVoice;
+  if (selectedVoice) {
+    speech.voice = selectedVoice;
+  }
 
-  speech.rate = 0.88;
+  speech.rate = 1.12;
   speech.pitch = 0.78;
   speech.volume = 1;
 
@@ -272,31 +390,42 @@ function reply(text) {
   speak(text);
 }
 
-function battleMode() {
-  document.body.classList.add("battle");
-  document.getElementById("modeStatus").textContent =
-    "STARK INDUSTRIES • BATTLE MODE";
-  reply("Battle mode activated, Sir. All systems ready.");
-}
-
-function normalMode() {
-  document.body.classList.remove("battle");
-  document.getElementById("modeStatus").textContent =
-    "STARK INDUSTRIES • NORMAL MODE";
-  reply("Normal mode restored, Sir.");
+function testVoice() {
+  speak("Hello Sir. JARVIS systems are fully operational.");
 }
 
 function startJarvis() {
-  speak(getGreeting() + " JARVIS systems are online.");
+  speak(
+    getGreeting() +
+    " JARVIS systems are online. How may I assist you?"
+  );
 }
 
 function stopVoice() {
   speechSynthesis.cancel();
 }
 
-function testVoice() {
-  speak("Hello Sir. JARVIS systems are operational.");
+/* BATTLE MODE */
+
+function battleMode() {
+  document.body.classList.add("battle");
+
+  document.getElementById("modeStatus").textContent =
+    "STARK INDUSTRIES • BATTLE MODE";
+
+  reply("Battle mode activated, Sir. All systems ready.");
 }
+
+function normalMode() {
+  document.body.classList.remove("battle");
+
+  document.getElementById("modeStatus").textContent =
+    "STARK INDUSTRIES • NORMAL MODE";
+
+  reply("Normal mode restored, Sir.");
+}
+
+/* COMMAND SYSTEM */
 
 function processCommand(command) {
   const cmd = command.toLowerCase().trim();
@@ -306,7 +435,7 @@ function processCommand(command) {
   if (
     cmd.includes("switch to battle mode") ||
     cmd.includes("activate battle mode") ||
-    cmd.includes("battle mode")
+    cmd === "battle mode"
   ) {
     if (document.body.classList.contains("battle")) {
       reply("Battle mode is already active, Sir.");
@@ -318,7 +447,7 @@ function processCommand(command) {
   else if (
     cmd.includes("switch to normal mode") ||
     cmd.includes("deactivate battle mode") ||
-    cmd.includes("normal mode")
+    cmd === "normal mode"
   ) {
     if (!document.body.classList.contains("battle")) {
       reply("Normal mode is already active, Sir.");
@@ -332,7 +461,14 @@ function processCommand(command) {
   }
 
   else if (cmd.includes("time")) {
-    reply("The time is " + new Date().toLocaleTimeString());
+    reply(
+      "The current time is " +
+      new Date().toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      })
+    );
   }
 
   else if (cmd.includes("date")) {
@@ -376,6 +512,8 @@ function processCommand(command) {
   }
 }
 
+/* TEXT COMMAND */
+
 function sendCommand() {
   const input = document.getElementById("command");
   const command = input.value.trim();
@@ -387,10 +525,15 @@ function sendCommand() {
 }
 
 document.getElementById("command").addEventListener(
-  "keydown", function(event) {
-    if (event.key === "Enter") sendCommand();
+  "keydown",
+  function(event) {
+    if (event.key === "Enter") {
+      sendCommand();
+    }
   }
 );
+
+/* VOICE COMMAND */
 
 function listen() {
   const SpeechRecognition =
@@ -403,6 +546,7 @@ function listen() {
   }
 
   const recognition = new SpeechRecognition();
+
   recognition.lang = "en-US";
   recognition.continuous = false;
   recognition.interimResults = false;
@@ -410,7 +554,8 @@ function listen() {
   addMessage("JARVIS", "Listening, Sir...");
 
   recognition.onresult = function(event) {
-    processCommand(event.results[0][0].transcript);
+    const command = event.results[0][0].transcript;
+    processCommand(command);
   };
 
   recognition.onerror = function() {
@@ -421,5 +566,6 @@ function listen() {
 }
 
 </script>
+
 </body>
 </html>
